@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[J survival] - Manage to survive</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top, #3b0764 0%, #140821 45%, #07030c 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .gold-text {
+            background: linear-gradient(180deg, #fef08a 0%, #eab308 55%, #ca8a04 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-border {
+            border: 1px solid rgba(234, 179, 8, 0.55);
+            box-shadow: 0 0 18px rgba(234, 179, 8, 0.12), inset 0 0 12px rgba(168, 85, 247, 0.12);
+        }
+        .gold-btn {
+            background: linear-gradient(180deg, #facc15 0%, #d97706 100%);
+            color: #1a0f00;
+            box-shadow: 0 4px 16px rgba(234, 179, 8, 0.35);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .gold-btn:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+        .gold-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        .gold-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        .card-glass {
+            background: rgba(24, 12, 38, 0.85);
+            backdrop-filter: blur(12px);
+        }
+        .nav-active {
+            color: #facc15;
+            background: rgba(250, 204, 21, 0.12);
+            border: 1px solid rgba(250, 204, 21, 0.6);
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+        }
+    </style>
+</head>
+<body class="flex justify-center">
+
+    <!-- Main Mobile App Shell -->
+    <div class="w-full max-w-md min-h-screen flex flex-col relative pb-24 px-4 pt-4">
+
+        <!-- AUTH GATE (Sign In / Sign Up at Start) -->
+        <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center bg-[#09040f]/95 backdrop-blur-md p-4">
+            <div class="w-full max-w-sm card-glass gold-border rounded-3xl p-6 space-y-5">
+                <div class="text-center space-y-1">
+                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-yellow-400 to-amber-600 text-black text-2xl shadow-lg mb-1">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <h1 class="text-3xl font-black gold-text tracking-tight">[J survival]</h1>
+                    <p class="text-xs italic text-purple-200/80">Manage to survive</p>
+                </div>
+
+                <!-- Tab Switcher -->
+                <div class="grid grid-cols-2 gap-2 bg-black/40 p-1 rounded-xl border border-purple-500/30">
+                    <button id="authTabSignIn" onclick="switchAuthMode('signin')" class="py-2 rounded-lg text-sm font-bold bg-yellow-500 text-black transition">Sign In</button>
+                    <button id="authTabSignUp" onclick="switchAuthMode('signup')" class="py-2 rounded-lg text-sm font-bold text-gray-300 transition">Sign Up</button>
+                </div>
+
+                <div class="space-y-3">
+                    <div id="authNameWrap" class="hidden">
+                        <label class="text-xs text-purple-200 font-semibold">Player Name</label>
+                        <input id="authName" type="text" placeholder="e.g., Minho" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-black/50 border border-purple-500/40 text-sm focus:outline-none focus:border-yellow-400">
+                    </div>
+                    <div>
+                        <label class="text-xs text-purple-200 font-semibold">Google Email</label>
+                        <input id="authEmail" type="email" placeholder="you@gmail.com" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-black/50 border border-purple-500/40 text-sm focus:outline-none focus:border-yellow-400">
+                    </div>
+                    <div>
+                        <label class="text-xs text-purple-200 font-semibold">Password</label>
+                        <input id="authPassword" type="password" placeholder="Enter password" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-black/50 border border-purple-500/40 text-sm focus:outline-none focus:border-yellow-400">
+                    </div>
+                </div>
+
+                <button id="authSubmitBtn" onclick="submitAuthGate()" class="w-full gold-btn font-extrabold py-3 rounded-xl text-sm">
+                    Sign In
+                </button>
+                <p id="authHint" class="text-[11px] text-center text-purple-200/70">
+                    New here? Switch to <span class="text-yellow-300 font-semibold">Sign Up</span> to start at Level 1, 0 P!
+                </p>
+            </div>
+        </div>
+
+        <!-- TOP HEADER -->
+        <header class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-700 border border-yellow-200 flex items-center justify-center text-black shadow-lg">
+                    <i class="fa-solid fa-cube text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black gold-text leading-none">[J survival]</h1>
+                    <p class="text-[11px] italic text-purple-200/80">Manage to survive</p>
+                </div>
+            </div>
+            <button onclick="openSettingsModal()" class="w-10 h-10 rounded-xl card-glass border border-purple-400/30 flex items-center justify-center text-gray-200 hover:text-yellow-300 transition">
+                <i class="fa-solid fa-gear"></i>
+            </button>
+        </header>
+
+        <!-- USER PROFILE BAR -->
+        <section class="card-glass gold-border rounded-2xl p-3.5 mb-4 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-purple-950 border-2 border-yellow-400 flex items-center justify-center text-yellow-300 shrink-0">
+                <i class="fa-solid fa-crown"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between">
+                    <h2 id="profileName" class="font-bold text-sm truncate">Player</h2>
+                    <span class="text-yellow-300 font-extrabold text-sm flex items-center gap-1">
+                        <i class="fa-solid fa-star text-xs"></i>
+                        <span id="totalPointsDisplay">0 P</span>
+                    </span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-purple-200 mt-1 mb-1">
+                    <span>Lv. <span id="levelDisplay" class="font-bold text-yellow-300">1</span></span>
+                    <span id="xpText">0 / 1,000</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-black/50 overflow-hidden">
+                    <div id="xpBar" class="h-full bg-gradient-to-r from-yellow-400 to-amber-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 1: ED (Every Day Attendance) -->
+        <main id="tab-ed" class="tab-content space-y-4">
+            <div class="card-glass gold-border rounded-3xl p-5 text-center space-y-4">
+                <div class="flex items-center justify-center gap-2 text-yellow-300">
+                    <i class="fa-solid fa-calendar-check text-xl"></i>
+                    <h3 class="text-lg font-extrabold text-white">Every Day Attendance</h3>
+                </div>
+                <p class="text-xs text-purple-200/80">Keep your real-life streak alive! Miss a day and it resets.</p>
+
+                <div class="py-2 flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-fire text-5xl text-amber-400 drop-shadow-[0_0_12px_rgba(251,191,36,0.8)]"></i>
+                    <div class="text-left leading-none">
+                        <div class="flex items-baseline gap-1.5">
+                            <span id="streakNumber" class="text-5xl font-black gold-text">0</span>
+                            <span class="text-sm font-bold text-amber-200">Day Streak</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7-Day Real Streak Track -->
+                <div id="streakTrack" class="relative flex items-center justify-between px-1 py-2"></div>
+
+                <button id="attendanceBtn" onclick="claimAttendance()" class="w-full gold-btn font-extrabold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-check-double"></i>
+                    <span id="attendanceBtnText">Claim Daily Attendance (+50 P)</span>
+                </button>
+
+                <div class="text-xs text-yellow-200/90 bg-black/30 rounded-xl py-2 px-3 border border-yellow-500/20">
+                    <i class="fa-solid fa-trophy text-yellow-400 mr-1"></i>
+                    +100 P bonus for completing a 7-day streak!
+                </div>
+            </div>
+        </main>
+
+        <!-- TAB 2: SD (Schedule for the Day) -->
+        <main id="tab-sd" class="tab-content hidden space-y-4">
+            <div class="card-glass gold-border rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <h3 class="font-extrabold text-base">Schedule for the Day</h3>
+                    <p class="text-xs text-purple-200/80">Plan. Do. Get Rewards.</p>
+                </div>
+                <span class="text-xs font-bold bg-purple-900/70 border border-yellow-500/40 px-3 py-1 rounded-full">
+                    <span id="sdCount">0</span> Total
+                </span>
+            </div>
+
+            <button onclick="openAddScheduleModal()" class="w-full gold-btn font-extrabold py-3 rounded-2xl text-sm flex items-center justify-center gap-2">
+                <i class="fa-solid fa-plus"></i> Add Schedule (AI Auto-Icon)
+            </button>
+
+            <div id="scheduleList" class="space-y-2.5"></div>
+        </main>
+
+        <!-- TAB 3: GD (Goals for the Day) -->
+        <main id="tab-gd" class="tab-content hidden space-y-4">
+            <div class="card-glass gold-border rounded-2xl p-4 space-y-3">
+                <div>
+                    <h3 class="font-extrabold text-base flex items-center gap-2">
+                        <i class="fa-solid fa-flag text-yellow-400"></i> Goals for the Day
+                    </h3>
+                    <p class="text-xs text-purple-200/80">AI quests tailored to your daily schedules</p>
+                </div>
+                <div id="questList" class="space-y-2.5"></div>
+            </div>
+
+            <div class="card-glass gold-border rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="font-bold text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-film text-yellow-400"></i> Time for Win Ads
+                        </h4>
+                        <p class="text-xs text-purple-200/80">Watch ads for bonus points (up to 6/day)</p>
+                    </div>
+                    <span class="text-xs font-bold text-yellow-300"><span id="adsWatchedCount">0</span> / 6</span>
+                </div>
+                <button id="watchAdBtn" onclick="watchAdReward()" class="w-full gold-btn font-extrabold py-3 rounded-xl text-sm">
+                    Watch Ad (+50 P)
+                </button>
+            </div>
+        </main>
+
+        <!-- TAB 4: RD (Ranking of the Day) -->
+        <main id="tab-rd" class="tab-content hidden space-y-4">
+            <div class="card-glass gold-border rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="font-extrabold text-base">Ranking of the Day</h3>
+                        <p class="text-xs text-purple-200/80">Top daily scorers in Korea</p>
+                    </div>
+                    <span class="text-[11px] bg-yellow-500/20 text-yellow-300 border border-yellow-500/40 px-2.5 py-1 rounded-full font-bold">Live</span>
+                </div>
+                <div id="leaderboardList" class="space-y-2"></div>
+            </div>
+        </main>
+
+        <!-- TAB 5: PD (Parental Diagnose) -->
+        <main id="tab-pd" class="tab-content hidden space-y-4">
+            <div class="card-glass gold-border rounded-2xl p-4 space-y-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-yellow-400 text-xl"></i>
+                    <div>
+                        <h3 class="font-extrabold text-base">Parental Diagnose</h3>
+                        <p class="text-xs text-purple-200/80">Schedule monitoring & anti-macro guard</p>
+                    </div>
+                </div>
+                <div class="bg-black/40 rounded-xl p-3 space-y-2 text-xs border border-purple-500/30">
+                    <div class="flex justify-between">
+                        <span class="text-purple-200">Schedule Completion:</span>
+                        <span id="pdCompletion" class="font-bold text-yellow-300">0/0 Done</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-purple-200">Anti-Macro & AI Safety:</span>
+                        <span id="pdSafetyStatus" class="font-bold text-emerald-400">Clean (0 Warnings)</span>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-xs text-purple-200 font-semibold">Parent PIN (Default: 1234)</label>
+                    <div class="flex gap-2">
+                        <input id="parentPinInput" type="password" placeholder="PIN" class="flex-1 px-3 py-2 rounded-xl bg-black/50 border border-purple-500/40 text-sm focus:outline-none focus:border-yellow-400">
+                        <button onclick="verifyParentPin()" class="gold-btn font-bold px-4 rounded-xl text-xs">Verify (+150 P)</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- TAB 6: HF (Hall of Fame) -->
+        <main id="tab-hf" class="tab-content hidden space-y-4">
+            <div class="card-glass gold-border rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-extrabold text-base flex items-center gap-2">
+                            <i class="fa-solid fa-trophy text-yellow-400"></i> Hall of Fame
+                        </h3>
+                        <p class="text-xs text-purple-200/80">AI-verified achievements (No SNS)</p>
+                    </div>
+                    <button onclick="simulateAiAchievement()" class="text-[11px] font-bold bg-purple-800 hover:bg-purple-700 border border-yellow-400/50 px-3 py-1.5 rounded-lg text-yellow-200">
+                        + AI Upload
+                    </button>
+                </div>
+                <div id="hfList" class="space-y-2.5"></div>
+            </div>
+        </main>
+
+        <!-- BOTTOM NAVIGATION BAR -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-[#12081f]/95 backdrop-blur-lg border-t border-yellow-500/30 px-2 py-2 flex items-center justify-around z-40">
+            <button data-tab="ed" onclick="switchTab('ed')" class="nav-btn nav-active flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
+                <i class="fa-solid fa-house text-base"></i><span>ED</span>
+            </button>
+            <button data-tab="sd" onclick="switchTab('sd')" class="nav-btn text-gray-400 flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
+                <i class="fa-solid fa-calendar-check text-base"></i><span>SD</span>
+            </button>
+            <button data-tab="gd" onclick="switchTab('gd')" class="nav-btn text-gray-400 flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
+                <i class="fa-solid fa-flag text-base"></i><span>GD</span>
+            </button>
+            <button data-tab="rd" onclick="switchTab('rd')" class="nav-btn text-gray-400 flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
+                <i class="fa-solid fa-chart-simple text-base"></i><span>RD</span>
+            </button>
+            <button data-tab="pd" onclick="switchTab('pd')" class="nav-btn text-gray-400 flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
+                <i class="fa-solid fa-shield-halved text-base"></i><span>PD</span>
+            </button>
+            <button data-tab="hf" onclick="switchTab('hf')" class="nav-btn text-gray-400 flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
+                <i class="fa-solid fa-trophy text-base"></i><span>HF</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ADD SCHEDULE MODAL -->
+    <div id="addScheduleModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+        <div class="w-full max-w-sm card-glass gold-border rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base">Add New Schedule</h3>
+                <button onclick="closeModal('addScheduleModal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div>
+                <label class="text-xs text-purple-200 font-semibold">What will you do?</label>
+                <input id="scheduleTextInput" oninput="previewAiIcon()" type="text" placeholder="e.g., Study Math, 50 Push-ups, Coding..." class="w-full mt-1 px-3 py-2.5 rounded-xl bg-black/50 border border-purple-500/40 text-sm focus:outline-none focus:border-yellow-400">
+            </div>
+            <div class="flex items-center justify-between bg-black/40 border border-yellow-500/30 rounded-xl p-3">
+                <div class="flex items-center gap-3">
+                    <div id="aiIconPreview" class="w-10 h-10 rounded-xl bg-purple-900/80 border border-yellow-400/50 flex items-center justify-center text-yellow-300 text-lg">
+                        <i class="fa-solid fa-book"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-yellow-300">AI Auto-Icon</div>
+                        <div id="aiCategoryPreview" class="text-[11px] text-purple-200">General Study</div>
+                    </div>
+                </div>
+                <span id="aiPointsPreview" class="text-xs font-extrabold text-emerald-400">+100 P</span>
+            </div>
+            <button onclick="addSchedule()" class="w-full gold-btn font-extrabold py-3 rounded-xl text-sm">Add to Today</button>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+        <div class="w-full max-w-sm card-glass gold-border rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base">Settings</h3>
+                <button onclick="closeModal('settingsModal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <p class="text-xs text-purple-200/80">Your account and progress are auto-saved locally in this browser.</p>
+            <button onclick="logoutAccount()" class="w-full py-2.5 rounded-xl bg-purple-900/80 border border-purple-400/40 text-sm font-bold hover:bg-purple-800 transition">
+                Log Out
+            </button>
+            <button onclick="resetDemoData()" class="w-full py-2.5 rounded-xl bg-red-900/60 border border-red-400/40 text-red-200 text-sm font-bold hover:bg-red-800/70 transition">
+                Reset All Progress to 0
+            </button>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-yellow-400 text-black font-bold text-xs shadow-xl"></div>
+
+    <script>
+        const STORAGE_KEY = 'j_survival_state_v3';
+        const ACCOUNTS_KEY = 'j_survival_accounts_v3';
+        let authMode = 'signin';
+
+        const defaultState = {
+            name: '',
+            email: '',
+            points: 0,
+            xp: 0,
+            level: 1,
+            streak: 0,
+            lastAttendanceDate: null,
+            attendanceDoneToday: false,
+            adsWatched: 0,
+            parentVerifiedToday: false,
+            warnings: 0,
+            schedules: [],
+            achievements: [
+                { user: 'Kim Jun (AI)', text: 'Completed 5 Study Schedules!', pts: 250, time: '2m ago' },
+                { user: 'Minji (AI)', text: '14-Day Attendance Streak!', pts: 300, time: '9m ago' }
+            ]
+        };
+
+        let state = JSON.parse(JSON.stringify(defaultState));
+
+        function getTodayStr() {
+            const d = new Date();
+            return d.toISOString().split('T')[0];
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    state = { ...JSON.parse(JSON.stringify(defaultState)), ...JSON.parse(raw) };
+                    syncRealLifeStreak();
+                    if (state.email) {
+                        document.getElementById('authGate').classList.add('hidden');
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+            }
+            updateUI();
+        }
+
+        function syncRealLifeStreak() {
+            const today = getTodayStr();
+            state.attendanceDoneToday = state.lastAttendanceDate === today;
+        }
+
+        function addPoints(amount) {
+            state.points += amount;
+            state.xp += amount;
+            while (state.xp >= 1000) {
+                state.xp -= 1000;
+                state.level += 1;
+                showToast(`Level Up! You are now Lv. ${state.level}!`);
+            }
+            saveState();
+            updateUI();
+        }
+
+        // Auth Functions
+        function switchAuthMode(mode) {
+            authMode = mode;
+            const signInBtn = document.getElementById('authTabSignIn');
+            const signUpBtn = document.getElementById('authTabSignUp');
+            const nameWrap = document.getElementById('authNameWrap');
+            const submitBtn = document.getElementById('authSubmitBtn');
+            if (mode === 'signup') {
+                signUpBtn.className = 'py-2 rounded-lg text-sm font-bold bg-yellow-500 text-black transition';
+                signInBtn.className = 'py-2 rounded-lg text-sm font-bold text-gray-300 transition';
+                nameWrap.classList.remove('hidden');
+                submitBtn.textContent = 'Create Account & Start at 0 P';
+            } else {
+                signInBtn.className = 'py-2 rounded-lg text-sm font-bold bg-yellow-500 text-black transition';
+                signUpBtn.className = 'py-2 rounded-lg text-sm font-bold text-gray-300 transition';
+                nameWrap.classList.add('hidden');
+                submitBtn.textContent = 'Sign In';
+            }
+        }
+
+        function submitAuthGate() {
+            const email = document.getElementById('authEmail').value.trim().toLowerCase();
+            const password = document.getElementById('authPassword').value.trim();
+            const name = document.getElementById('authName').value.trim();
+            if (!email || !email.includes('@') || !password) {
+                showToast('Please enter a valid email and password.');
+                return;
+            }
+            const accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
+            if (authMode === 'signup') {
+                if (!name) {
+                    showToast('Please enter your player name.');
+                    return;
+                }
+                accounts[email] = { name, password };
+                localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+                state = JSON.parse(JSON.stringify(defaultState));
+                state.name = name;
+                state.email = email;
+                saveState();
+                document.getElementById('authGate').classList.add('hidden');
+                showToast(`Welcome, ${name}! Started at Level 1, 0 P.`);
+                updateUI();
+            } else {
+                if (!accounts[email] || accounts[email].password !== password) {
+                    showToast('Account not found or wrong password. Try Sign Up!');
+                    return;
+                }
+                state.name = accounts[email].name;
+                state.email = email;
+                saveState();
+                document.getElementById('authGate').classList.add('hidden');
+                showToast(`Welcome back, ${state.name}!`);
+                updateUI();
+            }
+        }
+
+        function logoutAccount() {
+            state.email = '';
+            saveState();
+            closeModal('settingsModal');
+            document.getElementById('authGate').classList.remove('hidden');
+        }
+
+        // Navigation
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('nav-active');
+                    btn.classList.remove('text-gray-400');
+                } else {
+                    btn.classList.remove('nav-active');
+                    btn.classList.add('text-gray-400');
+                }
+            });
+        }
+
+        function openSettingsModal() {
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function openAddScheduleModal() {
+            document.getElementById('addScheduleModal').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function resetDemoData() {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(ACCOUNTS_KEY);
+            state = JSON.parse(JSON.stringify(defaultState));
+            closeModal('settingsModal');
+            document.getElementById('authGate').classList.remove('hidden');
+            updateUI();
+            showToast('All local data reset to 0!');
+        }
+
+        // ED: Attendance
+        function claimAttendance() {
+            const today = getTodayStr();
+            if (state.lastAttendanceDate === today) {
+                showToast('Already claimed today!');
+                return;
+            }
+            state.streak += 1;
+            state.lastAttendanceDate = today;
+            state.attendanceDoneToday = true;
+            let bonus = 50;
+            if (state.streak % 7 === 0) bonus += 100;
+            addPoints(bonus);
+            state.achievements.unshift({
+                user: `${state.name} (You)`,
+                text: `${state.streak}-Day Attendance Streak!`,
+                pts: bonus,
+                time: 'Just now'
+            });
+            saveState();
+            updateUI();
+            showToast(`Attendance claimed! +${bonus} P`);
+        }
+
+        // SD: AI Auto-Icon & Schedule
+        function detectFlaggedContent(text) {
+            const t = text.toLowerCase();
+            const blockedTerms = [
+                'nsfw', 'sex', 'porn', 'nude', 'xxx', 'hentai', 'explicit', '18+', 'onlyfans', 'sexy',
+                '야동', '섹스', '성인', '음란', '자위', '19금', '노출', '변태'
+            ];
+            return blockedTerms.some(term => t.includes(term));
+        }
+
+        function detectAiTask(text) {
+            const t = text.toLowerCase();
+            if (t.includes('math') || t.includes('수학')) return { icon: 'fa-square-root-variable', cat: 'Math Study', pts: 120 };
+            if (t.includes('code') || t.includes('program') || t.includes('코딩')) return { icon: 'fa-code', cat: 'Coding', pts: 130 };
+            if (t.includes('gym') || t.includes('push') || t.includes('run') || t.includes('운동')) return { icon: 'fa-dumbbell', cat: 'Workout', pts: 100 };
+            if (t.includes('music') || t.includes('piano') || t.includes('음악')) return { icon: 'fa-music', cat: 'Music Practice', pts: 90 };
+            if (t.includes('read') || t.includes('book') || t.includes('독서')) return { icon: 'fa-book-open', cat: 'Reading', pts: 80 };
+            return { icon: 'fa-book', cat: 'General Study', pts: 100 };
+        }
+
+        function previewAiIcon() {
+            const text = document.getElementById('scheduleTextInput').value;
+            if (detectFlaggedContent(text)) {
+                document.getElementById('aiIconPreview').innerHTML = `<i class="fa-solid fa-triangle-exclamation text-red-400"></i>`;
+                document.getElementById('aiCategoryPreview').textContent = 'Flagged: Suggestive/Explicit Content';
+                document.getElementById('aiPointsPreview').textContent = 'BLOCKED';
+                document.getElementById('aiPointsPreview').className = 'text-xs font-extrabold text-red-400';
+                return;
+            }
+            const info = detectAiTask(text);
+            document.getElementById('aiIconPreview').innerHTML = `<i class="fa-solid ${info.icon}"></i>`;
+            document.getElementById('aiCategoryPreview').textContent = info.cat;
+            document.getElementById('aiPointsPreview').textContent = `+${info.pts} P`;
+            document.getElementById('aiPointsPreview').className = 'text-xs font-extrabold text-emerald-400';
+        }
+
+        function addSchedule() {
+            const text = document.getElementById('scheduleTextInput').value.trim();
+            if (!text) {
+                showToast('Enter a task name first.');
+                return;
+            }
+            if (detectFlaggedContent(text)) {
+                state.warnings = (state.warnings || 0) + 1;
+                saveState();
+                updateUI();
+                showToast('AI Blocked: Suggestive or explicit content is not allowed!');
+                return;
+            }
+            const info = detectAiTask(text);
+            state.schedules.push({ id: Date.now(), text, icon: info.icon, pts: info.pts, done: false });
+            document.getElementById('scheduleTextInput').value = '';
+            closeModal('addScheduleModal');
+            saveState();
+            updateUI();
+            showToast(`Added "${text}" with AI icon!`);
+        }
+
+        function toggleSchedule(id) {
+            const item = state.schedules.find(s => s.id === id);
+            if (!item || item.done) return;
+            item.done = true;
+            addPoints(item.pts);
+            state.achievements.unshift({
+                user: `${state.name} (You)`,
+                text: `Completed: ${item.text}`,
+                pts: item.pts,
+                time: 'Just now'
+            });
+            saveState();
+            updateUI();
+            showToast(`Completed! +${item.pts} P`);
+        }
+
+        // GD: Ads
+        function watchAdReward() {
+            if (state.adsWatched >= 6) {
+                showToast('Daily ad limit reached (6/6).');
+                return;
+            }
+            state.adsWatched += 1;
+            addPoints(50);
+            showToast(`Ad reward claimed! +50 P (${state.adsWatched}/6)`);
+        }
+
+        // PD: Parent PIN
+        function verifyParentPin() {
+            const pin = document.getElementById('parentPinInput').value.trim();
+            if (state.parentVerifiedToday) {
+                showToast('Already verified today!');
+                return;
+            }
+            if (pin === '1234') {
+                state.parentVerifiedToday = true;
+                addPoints(150);
+                document.getElementById('parentPinInput').value = '';
+                showToast('Parent Verified! +150 Bonus P');
+            } else {
+                showToast('Wrong PIN. (Default is 1234)');
+            }
+        }
+
+        // HF: AI Simulation
+        function simulateAiAchievement() {
+            const bots = ['Seojun (AI)', 'Hayun (AI)', 'Jiwon (AI)', 'Soyeon (AI)'];
+            const tasks = ['Finished 4 Math Blocks', 'Completed 1h English Reading', 'Morning Workout Verified'];
+            const user = bots[Math.floor(Math.random() * bots.length)];
+            const text = tasks[Math.floor(Math.random() * tasks.length)];
+            const pts = 100 + Math.floor(Math.random() * 150);
+            state.achievements.unshift({ user, text, pts, time: 'Just now' });
+            saveState();
+            updateUI();
+            showToast(`${user} uploaded an achievement!`);
+        }
+
+        // UI Renderer
+        function updateUI() {
+            document.getElementById('profileName').textContent = state.name || 'Player';
+            document.getElementById('totalPointsDisplay').textContent = `${state.points.toLocaleString()} P`;
+            document.getElementById('levelDisplay').textContent = state.level;
+            document.getElementById('xpBar').style.width = `${Math.min(100, (state.xp / 1000) * 100)}%`;
+            document.getElementById('xpText').textContent = `${state.xp} / 1,000`;
+
+            // ED Tab
+            document.getElementById('streakNumber').textContent = state.streak;
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const activeCount = state.streak % 7 === 0 && state.streak > 0 ? 7 : state.streak % 7;
+            document.getElementById('streakTrack').innerHTML =
+                `<div class="absolute left-5 right-5 top-5 h-0.5 bg-yellow-500/40"></div>` +
+                days.map((d, i) => {
+                    const done = i < activeCount;
+                    return `
+                        <div class="relative z-10 flex flex-col items-center gap-1">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center border-2 ${done ? 'bg-yellow-400 border-yellow-200 text-black shadow-[0_0_10px_rgba(250,204,21,0.7)]' : 'bg-[#1a1026] border-purple-500/40 text-gray-500'}">
+                                ${done ? '<i class="fa-solid fa-check text-xs"></i>' : `<span class="text-[10px] font-bold">${i + 1}</span>`}
+                            </div>
+                            <span class="text-[10px] font-bold ${done ? 'text-yellow-300' : 'text-gray-400'}">${d}</span>
+                        </div>
+                    `;
+                }).join('');
+            const attBtn = document.getElementById('attendanceBtn');
+            attBtn.disabled = state.attendanceDoneToday;
+            document.getElementById('attendanceBtnText').textContent = state.attendanceDoneToday
+                ? 'Attendance Complete! Come Back Tomorrow'
+                : 'Claim Daily Attendance (+50 P)';
+
+            // SD Tab
+            document.getElementById('sdCount').textContent = state.schedules.length;
+            const doneCount = state.schedules.filter(s => s.done).length;
+            document.getElementById('scheduleList').innerHTML = state.schedules.length === 0
+                ? `<div class="card-glass border border-dashed border-purple-500/40 rounded-2xl p-6 text-center text-xs text-purple-200/70">No schedules yet. Tap "Add Schedule" to start!</div>`
+                : state.schedules.map(s => `
+                    <div class="card-glass gold-border rounded-2xl p-3 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-purple-900/70 border border-yellow-400/40 flex items-center justify-center text-yellow-300">
+                                <i class="fa-solid ${s.icon}"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-sm ${s.done ? 'line-through text-gray-400' : ''}">${s.text}</div>
+                                <div class="text-[11px] text-emerald-400 font-semibold">+${s.pts} P</div>
+                            </div>
+                        </div>
+                        <button onclick="toggleSchedule(${s.id})" ${s.done ? 'disabled' : ''} class="w-9 h-9 rounded-full border-2 flex items-center justify-center transition ${s.done ? 'bg-emerald-500 border-emerald-300 text-black' : 'border-purple-400 text-transparent hover:border-yellow-400'}">
+                            <i class="fa-solid fa-check text-xs"></i>
+                        </button>
+                    </div>
+                `).join('');
+
+            // GD Tab
+            document.getElementById('questList').innerHTML = `
+                <div class="bg-black/40 border ${doneCount >= 1 ? 'border-emerald-400/50' : 'border-purple-500/30'} rounded-xl p-3 flex justify-between items-center text-xs">
+                    <span>${doneCount >= 1 ? '✅' : '⭕'} Complete 1 schedule today</span>
+                    <span class="text-yellow-300 font-bold">+100 P</span>
+                </div>
+                <div class="bg-black/40 border ${state.attendanceDoneToday ? 'border-emerald-400/50' : 'border-purple-500/30'} rounded-xl p-3 flex justify-between items-center text-xs">
+                    <span>${state.attendanceDoneToday ? '✅' : '⭕'} Check in daily attendance</span>
+                    <span class="text-yellow-300 font-bold">+50 P</span>
+                </div>
+            `;
+            document.getElementById('adsWatchedCount').textContent = state.adsWatched;
+            document.getElementById('watchAdBtn').disabled = state.adsWatched >= 6;
+
+            // RD Tab
+            const players = [
+                { name: 'Kim Jun (AI)', pts: 2850 },
+                { name: 'Minji (AI)', pts: 2650 },
+                { name: 'Jiwon (AI)', pts: 2520 },
+                { name: `${state.name || 'You'} (You)`, pts: state.points, isYou: true }
+            ].sort((a, b) => b.pts - a.pts);
+            document.getElementById('leaderboardList').innerHTML = players.map((p, i) => `
+                <div class="flex items-center justify-between px-3 py-2.5 rounded-xl border ${p.isYou ? 'bg-yellow-500/15 border-yellow-400' : 'bg-black/40 border-purple-500/25'}">
+                    <div class="flex items-center gap-3 text-sm font-bold">
+                        <span class="w-6 text-yellow-300">#${i + 1}</span>
+                        <span>${p.name}</span>
+                    </div>
+                    <span class="text-xs font-extrabold text-yellow-300">${p.pts.toLocaleString()} P</span>
+                </div>
+            `).join('');
+
+            // PD Tab
+            document.getElementById('pdCompletion').textContent = `${doneCount}/${state.schedules.length} Done`;
+            const warnCount = state.warnings || 0;
+            const safetyEl = document.getElementById('pdSafetyStatus');
+            if (safetyEl) {
+                safetyEl.textContent = warnCount === 0 ? 'Clean (0 Warnings)' : `Flagged (${warnCount} Warning${warnCount > 1 ? 's' : ''})`;
+                safetyEl.className = warnCount === 0 ? 'font-bold text-emerald-400' : 'font-bold text-red-400';
+            }
+
+            // HF Tab
+            document.getElementById('hfList').innerHTML = state.achievements.slice(0, 10).map(a => `
+                <div class="bg-black/40 border border-purple-500/30 rounded-xl p-3 space-y-1">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-xs text-yellow-300">${a.user}</span>
+                        <span class="text-[10px] text-gray-400">${a.time}</span>
+                    </div>
+                    <div class="text-xs text-white">${a.text}</div>
+                    <div class="text-[11px] font-bold text-emerald-400">+${a.pts} P</div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = loadState;
+    </script>
+</body>
+</html>
